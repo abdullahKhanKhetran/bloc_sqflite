@@ -11,7 +11,7 @@ import 'todo_model.dart';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   if (kIsWeb) {
-    databaseFactory = databaseFactoryFfiWeb;
+    databaseFactory = databaseFactoryFfiWebNoWebWorker;
   } else if ([
     TargetPlatform.windows,
     TargetPlatform.linux,
@@ -35,8 +35,9 @@ class MyApp extends StatelessWidget {
       title: 'Responsive BLoC SQFlite',
       theme: ThemeData(colorSchemeSeed: Colors.deepPurple),
       home: BlocProvider(
-        create: (_) => TodoBloc(repository ?? DatabaseHelper.instance)
-          ..add(const LoadTodos()),
+        create: (_) =>
+            TodoBloc(repository ?? DatabaseHelper.instance)
+              ..add(const LoadTodos()),
         child: const HomePage(),
       ),
     );
@@ -57,9 +58,7 @@ class HomePage extends StatelessWidget {
           autofocus: true,
           textInputAction: TextInputAction.done,
           onSubmitted: (_) => _addTodo(context, dialogContext, controller),
-          decoration: const InputDecoration(
-            hintText: 'What needs to be done?',
-          ),
+          decoration: const InputDecoration(hintText: 'What needs to be done?'),
         ),
         actions: [
           TextButton(
@@ -128,8 +127,10 @@ class HomePage extends StatelessWidget {
             return LayoutBuilder(
               builder: (context, constraints) {
                 if (constraints.maxWidth > 600) {
-                  final columns =
-                      (constraints.maxWidth / 280).floor().clamp(2, 5);
+                  final columns = (constraints.maxWidth / 280).floor().clamp(
+                    2,
+                    5,
+                  );
                   return _buildGridView(context, state.todos, columns);
                 }
                 return _buildListView(context, state.todos);
@@ -150,11 +151,7 @@ class HomePage extends StatelessWidget {
     );
   }
 
-  Widget _buildGridView(
-    BuildContext context,
-    List<Todo> todos,
-    int columns,
-  ) {
+  Widget _buildGridView(BuildContext context, List<Todo> todos, int columns) {
     return GridView.builder(
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: columns,
@@ -173,8 +170,9 @@ class HomePage extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       child: ListTile(
         leading: CircleAvatar(
-          backgroundColor:
-              todo.isDone ? Colors.green.shade100 : Colors.deepPurple.shade100,
+          backgroundColor: todo.isDone
+              ? Colors.green.shade100
+              : Colors.deepPurple.shade100,
           child: Text('${todo.id ?? ''}'),
         ),
         title: Text(
@@ -191,8 +189,7 @@ class HomePage extends StatelessWidget {
           children: [
             Checkbox(
               value: todo.isDone,
-              onChanged: (_) =>
-                  context.read<TodoBloc>().add(ToggleTodo(todo)),
+              onChanged: (_) => context.read<TodoBloc>().add(ToggleTodo(todo)),
             ),
             IconButton(
               tooltip: 'Delete todo',
